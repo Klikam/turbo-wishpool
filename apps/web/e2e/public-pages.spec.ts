@@ -6,7 +6,7 @@ test.describe("public pages", () => {
 
     await expect(page).toHaveTitle(/Wishpool/);
     await expect(page.getByRole("button", { name: /google/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /facebook/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /facebook/i })).toHaveCount(0);
     await expect(page.getByLabel("Email")).toBeVisible();
   });
 

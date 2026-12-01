@@ -31,8 +31,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Your account:</strong> name, email address and, if you sign
-            up with email, a hashed password. With Google or Facebook sign-in
-            we receive your name and email from them.
+            up with email, a hashed password. With Google sign-in we
+            receive your name and email from them.
           </li>
           <li>
             <strong>Your sign-ins:</strong> for each active session, the IP
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
             Our email provider, which sends verification emails, requests and
             notices that a gift you reserved was changed or removed.
           </li>
-          <li>Google or Facebook, if you sign in with them.</li>
+          <li>Google, if you sign in with it.</li>
           <li>
             Link-preview services (chat apps) that fetch a shared wishlist
             link see only its title, occasion, date and owner&apos;s name,

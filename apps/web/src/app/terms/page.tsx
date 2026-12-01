@@ -122,8 +122,8 @@ export default function TermsPage() {
         <p className="mt-2">
           We may suspend or close an account that breaks these terms or puts the
           service or other people at risk. Where reasonable, we will tell you
-          why. If you sign in with Google or Facebook, their own terms also
-          apply to that sign-in.
+          why. If you sign in with Google, their own terms also apply to
+          that sign-in.
         </p>
       </section>
 

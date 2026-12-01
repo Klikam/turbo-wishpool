@@ -47,7 +47,7 @@ export default function ForgotPassword() {
           >
             If there&apos;s an account for {sentTo}, we&apos;ve sent it a link
             to choose a new password. It works for an hour. Accounts that only
-            use Google or Facebook sign-in can keep using them.
+            use Google sign-in can keep using it.
           </p>
         ) : (
           <>

@@ -27,7 +27,14 @@ describe("SignInForm", () => {
 
     expect(auth.socialSignIn).toHaveBeenCalledWith("google", "/wishlist/1");
     expect(screen.getByRole("button", { name: /google/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /facebook/i })).toBeDisabled();
+  });
+
+  it("does not offer Facebook sign-in", () => {
+    render(<SignInForm />);
+
+    expect(
+      screen.queryByRole("button", { name: /facebook/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows an error and re-enables the buttons when the provider fails", async () => {
@@ -35,12 +42,12 @@ describe("SignInForm", () => {
     const user = userEvent.setup();
     render(<SignInForm />);
 
-    await user.click(screen.getByRole("button", { name: /facebook/i }));
+    await user.click(screen.getByRole("button", { name: /google/i }));
 
     expect(
       await screen.findByText("Sign-in failed. Please try again."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /facebook/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /google/i })).toBeEnabled();
   });
 
   it.each([

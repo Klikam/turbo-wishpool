@@ -20,6 +20,9 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 };
 const DEFAULT_AUTH_ERROR = "Sign-in failed. Please try again.";
 
+// Facebook is hidden until its login is set up; add "facebook" back to show it.
+const SOCIAL_PROVIDERS: readonly SocialProvider[] = ["google"];
+
 interface SignInFormProps {
   /** Where to go once signed in. */
   callbackURL?: string;
@@ -57,7 +60,7 @@ export function SignInForm({
   return (
     <>
       <div className="flex flex-col gap-3">
-        {(["google", "facebook"] as const).map((provider) => (
+        {SOCIAL_PROVIDERS.map((provider) => (
           <SocialButton
             key={provider}
             provider={provider}
