@@ -103,8 +103,7 @@ export default function Account({ user, hasPassword }: AccountProps) {
               Password
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Forgot it? Sign out and use &ldquo;Forgot password?&rdquo; on the
-              sign-in form.
+              Change the password you use to sign in.
             </p>
             {passwordChanged && (
               <p
