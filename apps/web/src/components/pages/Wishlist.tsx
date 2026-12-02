@@ -21,6 +21,7 @@ import {
   normalizeUrl,
   parsePrice,
 } from "@/utils/giftHelper";
+import { getGiftThumbnail } from "@/utils/thumbnail";
 import {
   BackButton,
   EmptyState,
@@ -343,6 +344,7 @@ export default function Wishlist({ wishlist }: WishlistViewProps) {
                 }
                 url={gift.url ?? undefined}
                 imageUrl={gift.imageUrl ?? undefined}
+                getThumbnail={getGiftThumbnail}
                 claimed={gift.reserved}
                 isOwner={isOwner}
                 isMine={gift.reservedByMe}

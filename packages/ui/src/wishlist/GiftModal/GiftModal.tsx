@@ -116,7 +116,7 @@ export function GiftModal({
         </div>
         <TextField
           label="Image URL"
-          placeholder="Optional — taken from the link if empty"
+          placeholder="Optional — we try to use the link's picture if empty"
           type="url"
           maxLength={2048}
           value={values.imageUrl}

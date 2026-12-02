@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test, WISHLIST_ID } from "./fixtures";
 
 const LIST = `/wishlist/${WISHLIST_ID}`;
@@ -253,6 +255,69 @@ test.describe("owner: gifts", () => {
       "href",
       "https://shop.test/teapot",
     );
+  });
+
+  // A 1x1 PNG, standing in for a real shop photo.
+  const PIXEL = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+
+  async function addGiftWithImage(page: Page) {
+    await page.goto(LIST);
+    await page.getByRole("button", { name: "Add gift" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Gift name *").fill("Camera");
+    await dialog.getByLabel("Image URL").fill("https://shop.test/big.jpg");
+    await dialog.getByRole("button", { name: "Add to wishlist" }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  test("shows a gift's image at thumbnail size, not the shop's original", async ({
+    page,
+  }) => {
+    const optimizerUrls: string[] = [];
+    const shopRequests: string[] = [];
+    await page.route("**/_next/image?**", (route) => {
+      optimizerUrls.push(route.request().url());
+      return route.fulfill({ contentType: "image/png", body: PIXEL });
+    });
+    await page.route("https://shop.test/**", (route) => {
+      shopRequests.push(route.request().url());
+      return route.abort();
+    });
+
+    await addGiftWithImage(page);
+
+    const image = page.getByRole("img", { name: "Camera" });
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    const url = new URL(optimizerUrls[0] ?? "http://none.test");
+    expect(url.searchParams.get("url")).toBe("https://shop.test/big.jpg");
+    expect(url.searchParams.get("w")).toBe("384");
+    expect(url.searchParams.get("q")).toBe("75");
+    expect(shopRequests).toEqual([]);
+  });
+
+  test("falls back to the original image when it cannot be resized", async ({
+    page,
+  }) => {
+    await page.route("**/_next/image?**", (route) =>
+      route.fulfill({ status: 502, body: "" }),
+    );
+    await page.route("https://shop.test/**", (route) =>
+      route.fulfill({ contentType: "image/png", body: PIXEL }),
+    );
+
+    await addGiftWithImage(page);
+
+    const image = page.getByRole("img", { name: "Camera" });
+    await expect(image).toHaveAttribute("src", "https://shop.test/big.jpg");
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
   });
 
   test("cannot save a gift without a name", async ({ page }) => {

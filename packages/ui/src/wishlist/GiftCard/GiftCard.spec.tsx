@@ -191,6 +191,56 @@ describe("GiftCard as a visitor", () => {
       screen.queryByRole("img", { name: "Headphones" }),
     ).not.toBeInTheDocument();
   });
+
+  describe("with a thumbnail", () => {
+    const getThumbnail = (imageUrl: string) => ({
+      src: `/thumb?url=${imageUrl}&w=384`,
+      srcSet: `/thumb?url=${imageUrl}&w=384 1x, /thumb?url=${imageUrl}&w=750 2x`,
+    });
+
+    it("shows the thumbnail instead of the full-size image", () => {
+      setup({ imageUrl: "https://shop.test/big.jpg", getThumbnail });
+
+      const image = screen.getByRole("img", { name: "Headphones" });
+      expect(image).toHaveAttribute(
+        "src",
+        "/thumb?url=https://shop.test/big.jpg&w=384",
+      );
+      expect(image.getAttribute("srcset")).toContain("&w=750 2x");
+    });
+
+    it("tries the original image when the thumbnail cannot load", () => {
+      setup({ imageUrl: "https://shop.test/big.jpg", getThumbnail });
+
+      fireEvent.error(screen.getByRole("img", { name: "Headphones" }));
+
+      const image = screen.getByRole("img", { name: "Headphones" });
+      expect(image).toHaveAttribute("src", "https://shop.test/big.jpg");
+      expect(image).not.toHaveAttribute("srcset");
+    });
+
+    it("shows the placeholder when the original fails too", () => {
+      setup({ imageUrl: "https://shop.test/big.jpg", getThumbnail });
+
+      fireEvent.error(screen.getByRole("img", { name: "Headphones" }));
+      fireEvent.error(screen.getByRole("img", { name: "Headphones" }));
+
+      expect(
+        screen.queryByRole("img", { name: "Headphones" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the original when there is no thumbnail for it", () => {
+      setup({
+        imageUrl: "http://shop.test/plain.jpg",
+        getThumbnail: () => undefined,
+      });
+
+      const image = screen.getByRole("img", { name: "Headphones" });
+      expect(image).toHaveAttribute("src", "http://shop.test/plain.jpg");
+      expect(image).not.toHaveAttribute("srcset");
+    });
+  });
 });
 
 describe("GiftCard on a past list (locked)", () => {

@@ -30,6 +30,12 @@ interface GiftCardProps {
   price?: string;
   url?: string;
   imageUrl?: string;
+  /**
+   * Maps the image URL to a thumbnail-sized `src` and `srcSet`, so the browser
+   * doesn't download the shop's full-size photo. Without it, or if the
+   * thumbnail fails to load, the original is shown.
+   */
+  getThumbnail?: (imageUrl: string) => { src: string; srcSet: string } | undefined;
   claimed: boolean;
   isOwner: boolean;
   isMine: boolean;
@@ -64,6 +70,7 @@ export function GiftCard({
   price,
   url,
   imageUrl,
+  getThumbnail,
   claimed,
   isOwner,
   isMine,
@@ -87,6 +94,16 @@ export function GiftCard({
   // to the placeholder too.
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = imageUrl && !imageFailed;
+
+  // The thumbnail comes from a resizing service that can fail where the
+  // browser alone would succeed, so try the original once before giving up.
+  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const thumbnail =
+    imageUrl && !thumbnailFailed ? getThumbnail?.(imageUrl) : undefined;
+  const handleImageError = () => {
+    if (thumbnail) setThumbnailFailed(true);
+    else setImageFailed(true);
+  };
 
   const others = reservers.filter((r) => !r.isMe).map((r) => r.name);
   const shared = reservers.length > 1;
@@ -112,15 +129,17 @@ export function GiftCard({
         <div className="h-40 bg-secondary overflow-hidden">
           {showImage ? (
             <img
-              src={imageUrl}
+              src={thumbnail?.src ?? imageUrl}
+              srcSet={thumbnail?.srcSet}
               alt={name}
               referrerPolicy="no-referrer"
-              onError={() => setImageFailed(true)}
+              decoding="async"
+              onError={handleImageError}
               // In server-rendered pages the image can fail before React
               // attaches onError, so also check once it's in the page.
               ref={(img) => {
                 if (img?.complete && img.naturalWidth === 0) {
-                  setImageFailed(true);
+                  handleImageError();
                 }
               }}
               className="w-full h-full object-cover"
