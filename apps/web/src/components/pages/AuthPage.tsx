@@ -14,7 +14,8 @@ export default function AuthPage({ callbackURL }: AuthPageProps) {
             Sign in
           </h2>
           <p className="text-muted-foreground text-sm">
-            Use a social account to get started instantly.
+            Wishpool is completely free: no paywalls, no hidden costs. Sign in
+            with Google or your email and start your first wishlist.
           </p>
         </div>
 
