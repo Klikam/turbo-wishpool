@@ -142,7 +142,7 @@ export function GiftCard({
                   handleImageError();
                 }
               }}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           ) : (
             <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary to-[#E8B89A]/30">
